@@ -208,10 +208,12 @@ class PrettyLogInterceptor extends Interceptor {
     if (data == null) return 'null';
 
     if (data is FormData) {
-      final fields = data.fields
-          .map((entry) => '${entry.key}: ${_redactValue(entry.key, entry.value)}');
+      final fields = data.fields.map(
+        (entry) => '${entry.key}: ${_redactValue(entry.key, entry.value)}',
+      );
       final files = data.files.map(
-        (entry) => '${entry.key}: 📎 ${entry.value.filename ?? 'file'} '
+        (entry) =>
+            '${entry.key}: 📎 ${entry.value.filename ?? 'file'} '
             '(${entry.value.length} bytes)',
       );
       return [...fields, ...files].join('\n');
@@ -263,8 +265,8 @@ class PrettyLogInterceptor extends Interceptor {
 
   String _redactHeader(String key, Object? value) =>
       _redactedHeaders.contains(key.toLowerCase())
-          ? _mask(value)
-          : '${value ?? ''}';
+      ? _mask(value)
+      : '${value ?? ''}';
 
   bool _isSensitive(String key) => _redactedFields.contains(key.toLowerCase());
 
@@ -295,20 +297,20 @@ class PrettyLogInterceptor extends Interceptor {
   }
 
   String _methodEmoji(String method) => switch (method) {
-        'GET' => '🔍',
-        'POST' => '📤',
-        'PUT' => '✏️',
-        'PATCH' => '🩹',
-        'DELETE' => '🗑️',
-        'HEAD' => '👀',
-        _ => '🌐',
-      };
+    'GET' => '🔍',
+    'POST' => '📤',
+    'PUT' => '✏️',
+    'PATCH' => '🩹',
+    'DELETE' => '🗑️',
+    'HEAD' => '👀',
+    _ => '🌐',
+  };
 
   String _statusEmoji(int status) => switch (status) {
-        >= 200 && < 300 => '✅',
-        >= 300 && < 400 => '↪️',
-        >= 400 && < 500 => '⚠️',
-        >= 500 => '💥',
-        _ => '🛑',
-      };
+    >= 200 && < 300 => '✅',
+    >= 300 && < 400 => '↪️',
+    >= 400 && < 500 => '⚠️',
+    >= 500 => '💥',
+    _ => '🛑',
+  };
 }

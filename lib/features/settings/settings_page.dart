@@ -21,7 +21,8 @@ class SettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final firebaseStatus = ref.watch(firebaseStatusProvider);
     final configured = firebaseStatus.value?.isConfigured ?? false;
-    final locale = ref.watch(localeControllerProvider).value ??
+    final locale =
+        ref.watch(localeControllerProvider).value ??
         normalizeLocale(ref.watch(platformLocaleProvider));
 
     return Scaffold(
@@ -46,9 +47,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           _InfoTile(
             title: l10n.homeFirebase,
-            value: configured
-                ? l10n.firebaseReady
-                : l10n.firebaseUnconfigured,
+            value: configured ? l10n.firebaseReady : l10n.firebaseUnconfigured,
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<Locale>(
@@ -76,9 +75,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: configured
-                ? () => _copyFcmToken(context, l10n)
-                : null,
+            onPressed: configured ? () => _copyFcmToken(context, l10n) : null,
             icon: const Icon(Icons.notifications_outlined),
             label: Text(l10n.settingsCheckFcmToken),
           ),
@@ -99,12 +96,15 @@ class SettingsPage extends ConsumerWidget {
       // Keep the unavailable message on any platform failure.
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _copyFcmToken(BuildContext context, AppLocalizations l10n) async {
+  Future<void> _copyFcmToken(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     var message = l10n.fcmTokenUnavailable;
     try {
       final token = await PushNotificationService.getToken();
@@ -116,22 +116,17 @@ class SettingsPage extends ConsumerWidget {
       // Keep the unavailable message on any platform failure.
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  String _permissionMessage(
-    AppLocalizations l10n,
-    AuthorizationStatus status,
-  ) {
+  String _permissionMessage(AppLocalizations l10n, AuthorizationStatus status) {
     return switch (status) {
       AuthorizationStatus.authorized ||
-      AuthorizationStatus.provisional =>
-        l10n.notificationsEnabled,
+      AuthorizationStatus.provisional => l10n.notificationsEnabled,
       AuthorizationStatus.denied ||
-      AuthorizationStatus.deniedPermanently =>
-        l10n.notificationsDenied,
+      AuthorizationStatus.deniedPermanently => l10n.notificationsDenied,
       AuthorizationStatus.notDetermined => l10n.notificationsUnavailable,
     };
   }
@@ -149,10 +144,7 @@ class SettingsPage extends ConsumerWidget {
 }
 
 class _InfoTile extends StatelessWidget {
-  const _InfoTile({
-    required this.title,
-    required this.value,
-  });
+  const _InfoTile({required this.title, required this.value});
 
   final String title;
   final String value;
@@ -160,10 +152,7 @@ class _InfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: ListTile(
-        title: Text(title),
-        subtitle: Text(value),
-      ),
+      child: ListTile(title: Text(title), subtitle: Text(value)),
     );
   }
 }

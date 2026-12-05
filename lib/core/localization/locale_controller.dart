@@ -12,9 +12,9 @@ const supportedLocales = <Locale>[Locale('en'), Locale('uz'), Locale('ru')];
 
 /// Maps any locale to a supported one, defaulting to English.
 Locale normalizeLocale(Locale locale) => supportedLocales.firstWhere(
-      (candidate) => candidate.languageCode == locale.languageCode,
-      orElse: () => const Locale('en'),
-    );
+  (candidate) => candidate.languageCode == locale.languageCode,
+  orElse: () => const Locale('en'),
+);
 
 /// The device locale, overrideable in tests.
 final platformLocaleProvider = Provider<Locale>(
@@ -64,7 +64,9 @@ class LocaleController extends AsyncNotifier<Locale> {
   /// Persists [locale] before exposing it so a restart restores the choice.
   Future<void> setLocale(Locale locale) async {
     final normalized = normalizeLocale(locale);
-    await ref.read(localeStoreProvider).writeLocaleCode(normalized.languageCode);
+    await ref
+        .read(localeStoreProvider)
+        .writeLocaleCode(normalized.languageCode);
     state = AsyncData(normalized);
   }
 }

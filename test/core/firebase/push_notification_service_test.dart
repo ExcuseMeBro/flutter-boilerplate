@@ -22,8 +22,11 @@ void main() {
     await PushNotificationService.initialize();
 
     expect(platformInitializations, 1);
-    expect(permissionRequests, 0,
-        reason: 'startup must not prompt for notification permission');
+    expect(
+      permissionRequests,
+      0,
+      reason: 'startup must not prompt for notification permission',
+    );
 
     final result = await PushNotificationService.requestPermission();
 

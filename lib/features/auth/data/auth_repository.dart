@@ -16,22 +16,16 @@ class AuthRepository {
   AuthRepository({
     required ApiClient client,
     required SecureStorage secureStorage,
-  })  : _client = client,
-        _secureStorage = secureStorage;
+  }) : _client = client,
+       _secureStorage = secureStorage;
 
   final ApiClient _client;
   final SecureStorage _secureStorage;
 
-  Future<void> login({
-    required String phone,
-    required String password,
-  }) async {
+  Future<void> login({required String phone, required String password}) async {
     final response = await _client.post<Map<String, dynamic>>(
       '/auth/login/',
-      data: {
-        'phone': phone,
-        'password': password,
-      },
+      data: {'phone': phone, 'password': password},
       options: Options(extra: {AuthInterceptor.skipAuthExtraKey: true}),
     );
 

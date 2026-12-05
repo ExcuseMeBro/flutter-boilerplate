@@ -1,11 +1,7 @@
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
-  const ApiException({
-    required this.message,
-    this.statusCode,
-    this.path,
-  });
+  const ApiException({required this.message, this.statusCode, this.path});
 
   final String message;
   final int? statusCode;

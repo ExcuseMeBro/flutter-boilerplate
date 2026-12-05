@@ -92,8 +92,9 @@ iOS is a local platform check, not part of the Linux CI job.
 If Flutter selects Android Studio's JDK 25 instead of JDK 21, select JDK 21 in your
 local Flutter configuration (`flutter config --jdk-dir=/path/to/jdk21`) or set
 `GRADLE_OPTS=-Dorg.gradle.java.home=/path/to/jdk21` for the build. Do not commit local
-SDK/JDK paths. The pinned Gradle/AGP/Kotlin versions currently emit future-support
-warnings; changing them is a separate upgrade, not a reason to bypass validation.
+SDK/JDK paths. Android uses Gradle 9.3.1, AGP 9.1.0 and Kotlin 2.4.0 (the Flutter 3.47.9
+template versions; `android.builtInKotlin`/`android.newDsl` stay `false` as Flutter requires).
+Plugins such as flutter_local_notifications 23 pull androidx.core 1.19, which needs AGP 9.1+.
 
 ## Android release signing
 

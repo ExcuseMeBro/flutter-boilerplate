@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart' as local;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as local;
 
 class PushNotificationService {
   const PushNotificationService._();
@@ -8,12 +9,13 @@ class PushNotificationService {
   static final local.FlutterLocalNotificationsPlugin _localNotifications =
       local.FlutterLocalNotificationsPlugin();
 
-  static const local.AndroidNotificationChannel _defaultChannel = local.AndroidNotificationChannel(
-    'default_channel',
-    'Default notifications',
-    description: 'General app notifications.',
-    importance: local.Importance.high,
-  );
+  static const local.AndroidNotificationChannel _defaultChannel =
+      local.AndroidNotificationChannel(
+        'default_channel',
+        'Default notifications',
+        description: 'General app notifications.',
+        importance: local.Importance.high,
+      );
 
   /// Plugin setup without any permission prompt. Overrideable for unit tests
   /// so the real `initialize` ordering can be verified without a device.
@@ -51,6 +53,11 @@ class PushNotificationService {
 
   static Future<String?> _getPlatformToken() {
     if (kIsWeb) return Future<String?>.value();
+    // firebase_messaging 17 deprecates FCM registration tokens in favour of
+    // register()/onRegistered, which yield a Firebase Installation ID for the
+    // new direct-send API. Backends using the FCM HTTP v1 API still need the
+    // registration token, so keep it until the backend contract moves to FIDs.
+    // ignore: deprecated_member_use
     return FirebaseMessaging.instance.getToken();
   }
 
@@ -61,7 +68,9 @@ class PushNotificationService {
 
     if (defaultTargetPlatform == TargetPlatform.android) {
       await _localNotifications
-          .resolvePlatformSpecificImplementation<local.AndroidFlutterLocalNotificationsPlugin>()
+          .resolvePlatformSpecificImplementation<
+            local.AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.createNotificationChannel(_defaultChannel);
     }
 

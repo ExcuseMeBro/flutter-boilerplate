@@ -15,10 +15,7 @@ void main() {
 
     test('rejects a malformed URL', () {
       expect(
-        () => AppConfig.validate(
-          apiBaseUrl: 'not a url',
-          isRelease: true,
-        ),
+        () => AppConfig.validate(apiBaseUrl: 'not a url', isRelease: true),
         throwsA(isA<StateError>()),
       );
     });

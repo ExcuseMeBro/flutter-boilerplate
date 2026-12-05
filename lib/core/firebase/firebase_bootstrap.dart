@@ -39,10 +39,7 @@ class FirebaseBootstrap {
 }
 
 class FirebaseStatus {
-  const FirebaseStatus._({
-    required this.isConfigured,
-    this.error,
-  });
+  const FirebaseStatus._({required this.isConfigured, this.error});
 
   const FirebaseStatus.configured() : this._(isConfigured: true);
 

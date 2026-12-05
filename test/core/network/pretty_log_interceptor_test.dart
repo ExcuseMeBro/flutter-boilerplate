@@ -36,16 +36,21 @@ void main() {
   group('onRequest', () {
     test('prints a boxed request block with method emoji and url', () {
       interceptor.onRequest(
-        optionsFor('POST', '/auth/forgot-password/',
-            data: {'phone': '+998909999999'}),
+        optionsFor(
+          'POST',
+          '/auth/forgot-password/',
+          data: {'phone': '+998909999999'},
+        ),
         RequestInterceptorHandler(),
       );
 
       expect(dump(), contains('REQUEST'));
       expect(dump(), contains('POST'));
       expect(dump(), contains('/auth/forgot-password/'));
-      expect(dump(),
-          contains('http://localhost:8008/api/v1/auth/forgot-password/'));
+      expect(
+        dump(),
+        contains('http://localhost:8008/api/v1/auth/forgot-password/'),
+      );
       expect(dump(), contains('+998909999999'));
     });
 
@@ -63,10 +68,14 @@ void main() {
 
     test('redacts sensitive headers', () {
       interceptor.onRequest(
-        optionsFor('GET', '/me/', headers: {
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiJ9.super-secret',
-          'Accept': 'application/json',
-        }),
+        optionsFor(
+          'GET',
+          '/me/',
+          headers: {
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiJ9.super-secret',
+            'Accept': 'application/json',
+          },
+        ),
         RequestInterceptorHandler(),
       );
 
@@ -77,11 +86,15 @@ void main() {
 
     test('redacts sensitive body fields but keeps the rest', () {
       interceptor.onRequest(
-        optionsFor('POST', '/auth/login/', data: {
-          'phone': '+998909999999',
-          'password': 'hunter2',
-          'nested': {'refresh_token': 'abc.def.ghi'},
-        }),
+        optionsFor(
+          'POST',
+          '/auth/login/',
+          data: {
+            'phone': '+998909999999',
+            'password': 'hunter2',
+            'nested': {'refresh_token': 'abc.def.ghi'},
+          },
+        ),
         RequestInterceptorHandler(),
       );
 
@@ -157,8 +170,9 @@ void main() {
       output.clear();
 
       interceptor.onResponse(
-        responseFor(201, {'detail': "So'rovingiz administratorga yuborildi."},
-            options),
+        responseFor(201, {
+          'detail': "So'rovingiz administratorga yuborildi.",
+        }, options),
         ResponseInterceptorHandler(),
       );
 
@@ -262,9 +276,12 @@ void main() {
       );
 
       quiet.onRequest(
-        optionsFor('POST', '/x/',
-            data: {'phone': '+998909999999'},
-            headers: {'Accept': 'application/json'}),
+        optionsFor(
+          'POST',
+          '/x/',
+          data: {'phone': '+998909999999'},
+          headers: {'Accept': 'application/json'},
+        ),
         RequestInterceptorHandler(),
       );
 

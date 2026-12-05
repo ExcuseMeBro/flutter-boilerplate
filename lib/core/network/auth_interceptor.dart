@@ -13,12 +13,12 @@ class AuthInterceptor extends Interceptor {
     required Uri refreshUri,
     Dio? refreshClient,
     void Function()? onAuthFailure,
-  })  : _secureStorage = secureStorage,
-        _localStorage = localStorage,
-        _dio = dio,
-        _refreshUri = refreshUri,
-        _refreshClient = refreshClient ?? Dio(),
-        _onAuthFailure = onAuthFailure {
+  }) : _secureStorage = secureStorage,
+       _localStorage = localStorage,
+       _dio = dio,
+       _refreshUri = refreshUri,
+       _refreshClient = refreshClient ?? Dio(),
+       _onAuthFailure = onAuthFailure {
     // A refresh that hangs would stall every queued 401 behind it.
     _refreshClient.options
       ..connectTimeout ??= _refreshTimeout
@@ -51,8 +51,9 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    options.headers['Accept-Language'] =
-        (await resolveActiveLocale(_localStorage)).languageCode;
+    options.headers['Accept-Language'] = (await resolveActiveLocale(
+      _localStorage,
+    )).languageCode;
 
     if (options.extra[skipAuthExtraKey] == true) {
       handler.next(options);
@@ -68,7 +69,10 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final isUnauthorized = err.response?.statusCode == 401;
     final alreadyRetried = err.requestOptions.extra[retryExtraKey] == true;
     final skipAuth = err.requestOptions.extra[skipAuthExtraKey] == true;
@@ -137,13 +141,15 @@ class AuthInterceptor extends Interceptor {
     final completer = Completer<bool>();
     _refresh = completer;
 
-    _performRefresh().then((success) {
-      _refresh = null;
-      completer.complete(success);
-    }).catchError((Object _) {
-      _refresh = null;
-      completer.complete(false);
-    });
+    _performRefresh()
+        .then((success) {
+          _refresh = null;
+          completer.complete(success);
+        })
+        .catchError((Object _) {
+          _refresh = null;
+          completer.complete(false);
+        });
 
     return completer.future;
   }
@@ -159,8 +165,9 @@ class AuthInterceptor extends Interceptor {
         options: Options(
           headers: {
             'Accept': 'application/json',
-            'Accept-Language':
-                (await resolveActiveLocale(_localStorage)).languageCode,
+            'Accept-Language': (await resolveActiveLocale(
+              _localStorage,
+            )).languageCode,
           },
         ),
       );

@@ -47,15 +47,17 @@ void main() {
       return container;
     }
 
-    test('starts in the supported system locale when nothing is saved',
-        () async {
-      final container = containerWith(platform: const Locale('uz'));
+    test(
+      'starts in the supported system locale when nothing is saved',
+      () async {
+        final container = containerWith(platform: const Locale('uz'));
 
-      expect(
-        await container.read(localeControllerProvider.future),
-        const Locale('uz'),
-      );
-    });
+        expect(
+          await container.read(localeControllerProvider.future),
+          const Locale('uz'),
+        );
+      },
+    );
 
     test('falls back to English for an unsupported system locale', () async {
       final container = containerWith(platform: const Locale('de'));
@@ -67,7 +69,10 @@ void main() {
     });
 
     test('restores the saved locale over the system locale', () async {
-      final container = containerWith(saved: 'ru', platform: const Locale('uz'));
+      final container = containerWith(
+        saved: 'ru',
+        platform: const Locale('uz'),
+      );
 
       expect(
         await container.read(localeControllerProvider.future),
@@ -75,18 +80,22 @@ void main() {
       );
     });
 
-    test('ignores an invalid saved locale and uses the system locale',
-        () async {
-      final container = containerWith(saved: 'de', platform: const Locale('ru'));
+    test(
+      'ignores an invalid saved locale and uses the system locale',
+      () async {
+        final container = containerWith(
+          saved: 'de',
+          platform: const Locale('ru'),
+        );
 
-      expect(
-        await container.read(localeControllerProvider.future),
-        const Locale('ru'),
-      );
-    });
+        expect(
+          await container.read(localeControllerProvider.future),
+          const Locale('ru'),
+        );
+      },
+    );
 
-    test('persists an explicit selection and exposes it immediately',
-        () async {
+    test('persists an explicit selection and exposes it immediately', () async {
       final store = FakeLocaleStore();
       final container = ProviderContainer(
         overrides: [
@@ -104,7 +113,10 @@ void main() {
 
       expect(store.savedCode, 'uz');
       expect(store.writes, 1);
-      expect(container.read(localeControllerProvider).value, const Locale('uz'));
+      expect(
+        container.read(localeControllerProvider).value,
+        const Locale('uz'),
+      );
     });
   });
 }

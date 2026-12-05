@@ -62,12 +62,12 @@ class FakeAdapter implements HttpClientAdapter {
 }
 
 ResponseBody _json(Object body, int status) => ResponseBody.fromString(
-      jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -82,7 +82,7 @@ void main() {
 
   /// Builds a Dio whose only interceptor is the one under test.
   ({Dio dio, FakeAdapter api, FakeAdapter refreshApi, AuthInterceptor sut})
-      buildClient({
+  buildClient({
     required FakeSecureStorage secureStorage,
     required Future<ResponseBody> Function(RequestOptions) apiHandler,
     required Future<ResponseBody> Function(RequestOptions) refreshHandler,
@@ -165,32 +165,37 @@ void main() {
   });
 
   group('refresh on 401', () {
-    test('refreshes once, then replays the request with the new token',
-        () async {
-      final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
-      var refreshCalls = 0;
+    test(
+      'refreshes once, then replays the request with the new token',
+      () async {
+        final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
+        var refreshCalls = 0;
 
-      final client = buildClient(
-        secureStorage: storage,
-        apiHandler: (options) async =>
-            options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
-        refreshHandler: (_) async {
-          refreshCalls++;
-          return _json({'access': 'fresh', 'refresh': 'r2'}, 200);
-        },
-      );
+        final client = buildClient(
+          secureStorage: storage,
+          apiHandler: (options) async =>
+              options.headers['Authorization'] == 'Bearer fresh'
+              ? _json({'ok': true}, 200)
+              : _json({'detail': 'expired'}, 401),
+          refreshHandler: (_) async {
+            refreshCalls++;
+            return _json({'access': 'fresh', 'refresh': 'r2'}, 200);
+          },
+        );
 
-      final response = await client.dio.get<Map<String, dynamic>>('/me/');
+        final response = await client.dio.get<Map<String, dynamic>>('/me/');
 
-      expect(response.statusCode, 200);
-      expect(refreshCalls, 1);
-      expect(storage.access, 'fresh');
-      expect(storage.refresh, 'r2');
-      expect(client.api.requests.length, 2);
-      expect(client.api.requests.last.headers['Authorization'], 'Bearer fresh');
-    });
+        expect(response.statusCode, 200);
+        expect(refreshCalls, 1);
+        expect(storage.access, 'fresh');
+        expect(storage.refresh, 'r2');
+        expect(client.api.requests.length, 2);
+        expect(
+          client.api.requests.last.headers['Authorization'],
+          'Bearer fresh',
+        );
+      },
+    );
 
     test('coalesces concurrent 401s into a single refresh call', () async {
       final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
@@ -200,8 +205,8 @@ void main() {
         secureStorage: storage,
         apiHandler: (options) async =>
             options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
+            ? _json({'ok': true}, 200)
+            : _json({'detail': 'expired'}, 401),
         refreshHandler: (_) async {
           refreshCalls++;
           await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -218,32 +223,34 @@ void main() {
       expect(refreshCalls, 1, reason: 'refresh token must be spent once');
     });
 
-    test('retries without refreshing when the token was already rotated',
-        () async {
-      final storage = FakeSecureStorage(access: 'fresh', refresh: 'r1');
-      var refreshCalls = 0;
+    test(
+      'retries without refreshing when the token was already rotated',
+      () async {
+        final storage = FakeSecureStorage(access: 'fresh', refresh: 'r1');
+        var refreshCalls = 0;
 
-      final client = buildClient(
-        secureStorage: storage,
-        apiHandler: (options) async =>
-            options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
-        refreshHandler: (_) async {
-          refreshCalls++;
-          return _json({'access': 'fresh', 'refresh': 'r2'}, 200);
-        },
-      );
+        final client = buildClient(
+          secureStorage: storage,
+          apiHandler: (options) async =>
+              options.headers['Authorization'] == 'Bearer fresh'
+              ? _json({'ok': true}, 200)
+              : _json({'detail': 'expired'}, 401),
+          refreshHandler: (_) async {
+            refreshCalls++;
+            return _json({'access': 'fresh', 'refresh': 'r2'}, 200);
+          },
+        );
 
-      // Request built before the rotation still carries the stale token.
-      final response = await client.dio.get<dynamic>(
-        '/me/',
-        options: Options(headers: {'Authorization': 'Bearer stale'}),
-      );
+        // Request built before the rotation still carries the stale token.
+        final response = await client.dio.get<dynamic>(
+          '/me/',
+          options: Options(headers: {'Authorization': 'Bearer stale'}),
+        );
 
-      expect(response.statusCode, 200);
-      expect(refreshCalls, 0, reason: 'a rotated token needs no new refresh');
-    });
+        expect(response.statusCode, 200);
+        expect(refreshCalls, 0, reason: 'a rotated token needs no new refresh');
+      },
+    );
 
     test('replays multipart uploads with a cloned FormData body', () async {
       final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
@@ -251,44 +258,52 @@ void main() {
         secureStorage: storage,
         apiHandler: (options) async =>
             options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
+            ? _json({'ok': true}, 200)
+            : _json({'detail': 'expired'}, 401),
         refreshHandler: (_) async => _json({'access': 'fresh'}, 200),
       );
 
       final original = FormData.fromMap({
         'file': MultipartFile.fromBytes([1, 2, 3], filename: 'a.png'),
       });
-      final response = await client.dio.post<dynamic>('/upload/', data: original);
+      final response = await client.dio.post<dynamic>(
+        '/upload/',
+        data: original,
+      );
 
       expect(response.statusCode, 200);
       final replayed = client.api.requests.last.data as FormData;
-      expect(identical(replayed, original), isFalse,
-          reason: 'a finalized FormData stream cannot be replayed');
+      expect(
+        identical(replayed, original),
+        isFalse,
+        reason: 'a finalized FormData stream cannot be replayed',
+      );
       expect(replayed.files.single.value.filename, 'a.png');
     });
 
-    test('clears credentials and signals logout when the refresh fails',
-        () async {
-      final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
-      var loggedOut = false;
+    test(
+      'clears credentials and signals logout when the refresh fails',
+      () async {
+        final storage = FakeSecureStorage(access: 'stale', refresh: 'r1');
+        var loggedOut = false;
 
-      final client = buildClient(
-        secureStorage: storage,
-        apiHandler: (_) async => _json({'detail': 'expired'}, 401),
-        refreshHandler: (_) async => _json({'detail': 'invalid'}, 401),
-        onAuthFailure: () => loggedOut = true,
-      );
+        final client = buildClient(
+          secureStorage: storage,
+          apiHandler: (_) async => _json({'detail': 'expired'}, 401),
+          refreshHandler: (_) async => _json({'detail': 'invalid'}, 401),
+          onAuthFailure: () => loggedOut = true,
+        );
 
-      await expectLater(
-        client.dio.get<dynamic>('/me/'),
-        throwsA(isA<DioException>()),
-      );
+        await expectLater(
+          client.dio.get<dynamic>('/me/'),
+          throwsA(isA<DioException>()),
+        );
 
-      expect(storage.clearCount, 1);
-      expect(storage.access, isNull);
-      expect(loggedOut, isTrue);
-    });
+        expect(storage.clearCount, 1);
+        expect(storage.access, isNull);
+        expect(loggedOut, isTrue);
+      },
+    );
 
     test('does not refresh when there is no refresh token', () async {
       final storage = FakeSecureStorage(access: 'stale');
@@ -361,8 +376,8 @@ void main() {
         secureStorage: storage,
         apiHandler: (options) async =>
             options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
+            ? _json({'ok': true}, 200)
+            : _json({'detail': 'expired'}, 401),
         refreshHandler: (_) async => _json({'access': 'fresh'}, 200),
       );
 
@@ -383,8 +398,8 @@ void main() {
         secureStorage: storage,
         apiHandler: (options) async =>
             options.headers['Authorization'] == 'Bearer fresh'
-                ? _json({'ok': true}, 200)
-                : _json({'detail': 'expired'}, 401),
+            ? _json({'ok': true}, 200)
+            : _json({'detail': 'expired'}, 401),
         refreshHandler: (_) async =>
             _json({'access': 'fresh', 'refresh': 'r2'}, 200),
       );
@@ -410,8 +425,15 @@ void main() {
       await storage.purgeLegacyTokens();
 
       expect(await prefs.getString('${AppConfig.appName}.accessToken'), isNull);
-      expect(await prefs.getString('${AppConfig.appName}.refreshToken'), isNull);
-      expect(await storage.readLocaleCode(), 'uz', reason: 'locale must survive');
+      expect(
+        await prefs.getString('${AppConfig.appName}.refreshToken'),
+        isNull,
+      );
+      expect(
+        await storage.readLocaleCode(),
+        'uz',
+        reason: 'locale must survive',
+      );
     });
   });
 }

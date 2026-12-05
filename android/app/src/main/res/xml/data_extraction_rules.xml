@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ device-to-device transfer ignores allowBackup="false", so name
+     the credential-bearing stores explicitly: flutter_secure_storage ciphertext
+     and key metadata plus legacy plaintext token prefs (SharedPreferences), and
+     the SharedPreferencesAsync DataStore that older builds also wrote tokens
+     to. The Keystore key never leaves the device, so a restored secure-storage
+     copy cannot be decrypted. Trade-off: the saved locale is not carried over;
+     the app falls back to the device locale on the new install. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

@@ -68,26 +68,20 @@ serialize writes; later reads reload storage. External changes are observed on t
 next non-overlapping read. See [request profiling](docs/REQUEST_STORAGE_PROFILE.md)
 for the repeatable synthetic baseline, final measurements and limitations.
 
-## Checks and CI
+## Local checks
 
 ```bash
 make check
-# Equivalent individual gates:
+# Equivalent individual checks:
 flutter pub get --enforce-lockfile
 flutter analyze --no-pub
 flutter test --no-pub
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
+# Build separately after make check:
 flutter build apk --debug --no-pub
 # On macOS with Xcode/CocoaPods:
 flutter build ios --simulator --debug --no-pub
 ```
-
-[GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `dev`:
-locked dependencies, analyze, all Flutter tests, bootstrap tests and an Android
-debug build. Action revisions and Flutter/JDK versions are pinned; the pub cache
-key includes OS, Flutter version and lockfile hash. Jobs have a read-only token,
-no production secrets and no signing/publishing step; any failed gate fails CI.
-iOS is a local platform check, not part of the Linux CI job.
 
 If Flutter selects Android Studio's JDK 25 instead of JDK 21, select JDK 21 in your
 local Flutter configuration (`flutter config --jdk-dir=/path/to/jdk21`) or set
@@ -108,4 +102,4 @@ flutter build appbundle --release --dart-define=API_BASE_URL=https://api.your-do
 ```
 
 Back up signing material securely. Release signing, store publication and real
-Firebase/backend integration are not exercised by starter CI.
+Firebase/backend integration are not covered by `make check`.

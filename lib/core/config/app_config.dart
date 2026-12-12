@@ -21,7 +21,6 @@ class AppConfig {
   static const requestTimeout = Duration(seconds: 25);
 
   static bool get isRelease => kReleaseMode;
-  static bool get isDebug => kDebugMode;
 
   /// The documented placeholder host; release builds must override it.
   static const placeholderApiHost = 'api.example.com';
